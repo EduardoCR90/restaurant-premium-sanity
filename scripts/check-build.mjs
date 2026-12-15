@@ -28,7 +28,11 @@ async function checkUrl(value, currentPath) {
 
 for (const [route, html] of pages) {
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `H1: ${route}`);
-  assert.ok((html.match(/aria-current="page"/g) || []).length <= 1, `Navegación activa duplicada: ${route}`);
+  for (const [, attributes, links] of html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)) {
+    const label = attributes.match(/\baria-label="([^"]+)"/)?.[1];
+    const currentLinks = links.match(/<a\b[^>]*\baria-current="page"[^>]*>/g) ?? [];
+    assert.ok(currentLinks.length <= 1, `Navegación activa duplicada: ${route}${label ? ` (${label})` : ''}`);
+  }
   const canonical = html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/);
   assert.equal(canonical?.[1], origin + route, `Canonical: ${route}`);
   const image = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/);

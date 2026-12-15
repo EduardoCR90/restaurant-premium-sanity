@@ -286,6 +286,21 @@ test(
         env: projectPagesEnvironment,
         maxBuffer: 1_000_000,
       });
+      await writeFile(
+        contentFile,
+        (await readFile(contentFile, "utf8")).replace(
+          "export const getContent=async()=>({...await loader.getContent(),source:'sanity' as const});",
+          `export const getContent = async () => {
+            const result = await loader.getContent();
+            const primary = { ...result, source: 'sanity' as const };
+            const english = {
+              ...primary,
+              content: { ...result.content, locale: 'en' as const },
+            };
+            return { ...primary, localizations: { en: english } };
+          };`,
+        ),
+      );
       await run(
         process.execPath,
         [
@@ -306,11 +321,34 @@ test(
       );
       assert.ok(rootHtml.includes('href="/carta/"'));
       assert.ok(!rootHtml.includes("/restaurant-premium-sanity/"));
-      await run(process.execPath, [join(root, "scripts/check-build.mjs")], {
-        cwd: dir,
-        env: customDomainEnvironment,
-        maxBuffer: 1_000_000,
+      for (const [prefix, locale] of [["", "es"], ["en/", "en"]]) {
+        const menuPath = join(dir, "dist", prefix, "carta/index.html");
+        const menuHtml = await readFile(menuPath, "utf8");
+        assert.equal(menuHtml.match(/<html\b[^>]*\blang="([^"]+)"/)?.[1], locale);
+        const activeGroups = [...menuHtml.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)]
+          .map(([, group]) => group.match(/aria-current="page"/g)?.length ?? 0)
+          .filter(Boolean);
+        assert.deepEqual(activeGroups, [1, 1], "Carta y selector conservan marcas independientes");
+      }
+      const validateBuild = () =>
+        run(process.execPath, [join(root, "scripts/check-build.mjs")], {
+          cwd: dir,
+          env: customDomainEnvironment,
+          maxBuffer: 1_000_000,
+        });
+      await validateBuild();
+
+      // A genuine duplicate inside one nav must still fail validation.
+      const englishMenuPath = join(dir, "dist/en/carta/index.html");
+      const englishMenu = await readFile(englishMenuPath, "utf8");
+      const invalid = englishMenu.replace(/<nav\b[^>]*>([\s\S]*?)<\/nav>/, (group) => {
+        const activeLink = group.match(/<a\b[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/)?.[0];
+        assert.ok(activeLink);
+        return group.replace(activeLink, activeLink + activeLink);
       });
+      assert.notEqual(invalid, englishMenu);
+      await writeFile(englishMenuPath, invalid);
+      await assert.rejects(validateBuild(), /Navegación activa duplicada: \/en\/carta\//);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -24,6 +24,20 @@ test(
     const work = resolve("../work");
     await mkdir(work, { recursive: true });
     const dir = await mkdtemp(join(work, "salitre-static-"));
+    // Both the fixture build and its validator must use the same site and base,
+    // even when the production workflow supplies a different pair.
+    const projectPagesEnvironment = {
+      ...process.env,
+      SANITY_USE_MOCK: "true",
+      ASTRO_TELEMETRY_DISABLED: "1",
+      SITE_URL: "https://eduardocr90.github.io/",
+      SITE_BASE: "/restaurant-premium-sanity",
+    };
+    const customDomainEnvironment = {
+      ...projectPagesEnvironment,
+      SITE_URL: "https://salitre.codecanario.com/",
+      SITE_BASE: "/",
+    };
     try {
       for (const name of [
         "src",
@@ -58,12 +72,7 @@ test(
         ],
         {
           cwd: dir,
-          env: {
-            ...process.env,
-            SANITY_USE_MOCK: "true",
-            ASTRO_TELEMETRY_DISABLED: "1",
-            SITE_BASE: "/restaurant-premium-sanity",
-          },
+          env: projectPagesEnvironment,
           maxBuffer: 2_000_000,
         },
       );
@@ -186,12 +195,7 @@ test(
         ],
         {
           cwd: dir,
-          env: {
-            ...process.env,
-            SANITY_USE_MOCK: "true",
-            ASTRO_TELEMETRY_DISABLED: "1",
-            SITE_BASE: "/restaurant-premium-sanity",
-          },
+          env: projectPagesEnvironment,
           maxBuffer: 2_000_000,
         },
       );
@@ -279,6 +283,7 @@ test(
         await access(join(dir, "dist", path));
       await run(process.execPath, [join(root, "scripts/check-build.mjs")], {
         cwd: dir,
+        env: projectPagesEnvironment,
         maxBuffer: 1_000_000,
       });
       await run(
@@ -291,12 +296,7 @@ test(
         ],
         {
           cwd: dir,
-          env: {
-            ...process.env,
-            SANITY_USE_MOCK: "true",
-            SITE_BASE: "/",
-            ASTRO_TELEMETRY_DISABLED: "1",
-          },
+          env: customDomainEnvironment,
           maxBuffer: 2_000_000,
         },
       );
@@ -308,7 +308,7 @@ test(
       assert.ok(!rootHtml.includes("/restaurant-premium-sanity/"));
       await run(process.execPath, [join(root, "scripts/check-build.mjs")], {
         cwd: dir,
-        env: { ...process.env, SITE_BASE: "/" },
+        env: customDomainEnvironment,
         maxBuffer: 1_000_000,
       });
     } finally {

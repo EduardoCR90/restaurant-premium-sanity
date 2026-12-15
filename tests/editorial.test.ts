@@ -82,9 +82,9 @@ test("enlaces nulos se ocultan, ausentes heredan; rutas ocultas no dejan CTA rot
     visibleEditorialLink(content, { label: "Ver", href: "/carta/#menu" }),
     true,
   );
-  content.pages.find((p) => p.slug === "carta")!.status = "hidden";
+  content.pages.find((p) => p.slug === "reservas")!.status = "hidden";
   assert.equal(
-    visibleEditorialLink(content, { label: "Ver", href: "/carta/" }),
+    visibleEditorialLink(content, { label: "Ver", href: "/reservas/" }),
     false,
   );
   assert.equal(

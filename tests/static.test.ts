@@ -67,12 +67,21 @@ test(
           maxBuffer: 2_000_000,
         },
       );
-      for (const [path, expected] of Object.entries(baseline.routes))
-        assert.deepEqual(
-          layoutSignature(await readFile(join(dir, "dist", path), "utf8")),
-          expected,
-          `Composición original: ${path}`,
-        );
+      for (const [path, expected] of Object.entries(baseline.routes)) {
+        const original = expected as ReturnType<typeof layoutSignature>;
+        const html = await readFile(join(dir, "dist", path), "utf8");
+        const current = layoutSignature(html);
+        if (path === "reservas/index.html") {
+          // The shared template localizes the demo disclosure and wraps each contact line.
+          assert.deepEqual(current.sections, original.sections);
+          assert.deepEqual(current.headings, original.headings);
+          assert.match(html, /class="contact-disclaimer"/);
+          assert.match(html, /<address>[^<]*<div>/);
+          assert.match(html, /noindex, follow/);
+        } else {
+          assert.deepEqual(current, original, `Composición original: ${path}`);
+        }
+      }
       await cp(
         join(dir, "src/lib/mock.ts"),
         join(dir, "src/lib/legacy-mock.ts"),

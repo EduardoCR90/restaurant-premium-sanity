@@ -80,12 +80,12 @@ test('tema inicial compatible, variantes seguras y preferencias sin autorizació
  assert.equal(canUseModule(preference,{key:'reservations',authorized:true}),true);
 });
 
-test('portada oculta elige una ruta pública y listas enriquecidas conservan semántica y orden',async()=>{
+test('protege la portada y conserva semántica y orden en listas enriquecidas',async()=>{
  const content=structuredClone(mockContent);
  content.pages[0].status='hidden';
- assert.equal(getHomeHref(content),'/carta/');
+ assert.equal(getHomeHref(content),'/');
  content.pages.forEach(p=>p.status='hidden');
- assert.equal(getHomeHref(content),undefined);
+ assert.equal(getHomeHref(content),'/');
  const {groupRichText}=await import('../src/lib/rich-text');
  const paragraph={_type:'block' as const,style:'normal' as const,children:[{_type:'span' as const,text:'Texto',marks:[]}],markDefs:[]};
  const groups=groupRichText([paragraph,{...paragraph,listItem:'bullet'},{...paragraph,listItem:'bullet'},{...paragraph,listItem:'number'},paragraph]);

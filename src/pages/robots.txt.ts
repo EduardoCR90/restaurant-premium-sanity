@@ -1,3 +1,8 @@
-import type { APIRoute } from 'astro';
-import {pathFor} from '../lib/paths';
-export const GET: APIRoute = ({site}) => new Response(`User-agent: *\nAllow: /\nSitemap: ${new URL(pathFor('/sitemap.xml'),site).href}\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+import type { APIRoute } from "astro";
+import { robots } from "@restaurant-platform/astro-template/lib/site-index";
+import { getContent } from "../lib/content";
+
+export const GET: APIRoute = async ({site}) => {
+  if (!site) throw new Error("Missing site URL");
+  return robots(await getContent(), site);
+};

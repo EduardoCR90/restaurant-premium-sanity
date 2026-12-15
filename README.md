@@ -133,3 +133,12 @@ Consulta [el contrato aditivo y el inventario coordinado](docs/editorial-compati
 ## Fase 5 cerrada
 
 Template v0.3.0, compatibilidad explícita y actualización validada en aislamiento. La identidad del template desplegado se confirma mediante el mismo flujo OIDC de publicación. [Operación y límites](docs/shared-template.md). No se migran contenidos ni se cambia el diseño.
+
+## Escaparate CodeCanario · dominio personalizado
+
+El despliegue usa el origen y la base que GitHub Pages devuelve para el repositorio. Antes de activar un dominio personalizado, la web sigue publicándose bajo `/restaurant-premium-sanity/`. Al asignar `salitre.codecanario.com` a Pages, el siguiente build genera enlaces, canonicals, metadatos y assets bajo la raíz del dominio.
+
+1. Verifica la propiedad de `codecanario.com` o del subdominio en **GitHub → Settings de la cuenta → Pages**. Si GitHub lo solicita, añade el TXT indicado allí en el proveedor DNS.
+2. En la zona de `codecanario.com`, añade el CNAME **salitre → eduardocr90.github.io.**. Conserva los demás registros.
+3. En **Settings → Pages** del repositorio, guarda `salitre.codecanario.com` como dominio personalizado, conserva la publicación con GitHub Actions y activa **Enforce HTTPS** cuando esté disponible.
+4. Reconstruye con el workflow existente o con la siguiente publicación editorial. Comprueba Inicio, Carta, el certificado y el canonical en el dominio nuevo antes de confirmar la URL en Administración.

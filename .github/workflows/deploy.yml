@@ -53,7 +53,7 @@ jobs:
       - name: Install, validate, build and upload with the official Astro action
         uses: withastro/action@v6
         env:
-          SITE_URL: ${{ steps.pages.outputs.origin }}
+          SITE_URL: ${{ format('{0}/', steps.pages.outputs.origin) }}
           SITE_BASE: ${{ steps.pages.outputs.base_path || '/' }}
         with:
           node-version: 22

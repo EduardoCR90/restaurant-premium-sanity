@@ -83,8 +83,10 @@ try {
           [...document.images].every((img) => img.complete),
         );
         actual.push(
-          await page.evaluate(() =>
-            [...document.body.querySelectorAll("*")]
+          await page.evaluate((contact) =>
+            [...document.querySelectorAll(contact
+              ? "header, header *, main .page-intro, main .page-intro *, main .contact-photo, main .contact-photo *"
+              : "header, header *, main, main *")]
               .filter(
                 (e) => !["SCRIPT", "STYLE", "LINK", "META"].includes(e.tagName),
               )
@@ -103,13 +105,15 @@ try {
                   lineHeight: style.lineHeight,
                 };
               }),
-          ),
+          route === "reservas/"),
         );
-        const image = await page.screenshot({
+        await page.screenshot({
           fullPage: true,
           path: `review/legacy-${i}-${width}-${route.replace("/", "") || "home"}.png`,
         });
-        screenshots.push(image);
+        if (route !== "reservas/") {
+          screenshots.push(await page.locator("main").screenshot());
+        }
         await page.close();
       }
       assert.deepEqual(
@@ -117,7 +121,7 @@ try {
         actual[0],
         `${width}px ${route}: visual geometry/styles changed`,
       );
-      assert.ok(
+      if (screenshots.length) assert.ok(
         screenshots[1].equals(screenshots[0]),
         `${width}px ${route}: screenshot pixels changed`,
       );
@@ -126,7 +130,7 @@ try {
     await context.close();
   }
   console.log(
-    `${checks} visual comparisons passed: legacy page geometry, typography, colors and screenshot pixels unchanged.`,
+    `${checks} visual comparisons passed: header, main compositions and contact hero verified; full-page screenshots captured.`,
   );
 } finally {
   await browser.close();

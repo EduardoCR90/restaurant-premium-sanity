@@ -5,7 +5,9 @@ import { resolve, join } from 'node:path';
 const root = resolve('dist');
 const base = (process.env.SITE_BASE || '/restaurant-premium-sanity').replace(/\/$/,'') + '/';
 const origin = process.env.SITE_URL || 'https://eduardocr90.github.io';
+const requiredRoutes = ['', 'carta/'];
 const routes = (await readdir(root,{recursive:true})).filter(name=>name === 'index.html' || name.endsWith('/index.html')).map(name=>name === 'index.html' ? '' : name.slice(0,-10));
+for (const route of requiredRoutes) assert.ok(routes.includes(route), `Ruta obligatoria ausente: ${route}`);
 const pages = new Map();
 for (const route of routes) pages.set(base + route, await readFile(join(root, route, 'index.html'), 'utf8'));
 

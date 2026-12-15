@@ -37,6 +37,7 @@ test("GROQ real en memoria adapta documentos y assets a los contratos editoriale
       alt: "Imagen social sintética",
     }),
   });
+  assert.ok(mockContent.story);
   docs.push({
     ...mockContent.story,
     _id: "restaurant-story",

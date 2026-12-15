@@ -1,6 +1,6 @@
 {
   "name": "@restaurant-platform/astro-template",
-  "version": "0.3.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,7 +12,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "build": "astro build",
     "preview": "astro preview",
-    "check:build": "node scripts/check-build.mjs"
+    "check:build": "node scripts/check-build.mjs",
+    "check:instance": "node scripts/check-materialized-instance.mjs"
   },
   "dependencies": {
     "@sanity/client": "^7.11.0",

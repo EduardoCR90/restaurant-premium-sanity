@@ -16,6 +16,7 @@ export async function reportDeployment(
     throw new Error("Invalid phase");
   let fingerprints = [];
   let template;
+  let siteUrl;
   if (phase !== "building") {
     try {
       const data = JSON.parse(await read(".publication-build.json", "utf8"));
@@ -31,6 +32,8 @@ export async function reportDeployment(
       )
         throw new Error("Evidence mismatch");
       fingerprints = data.fingerprints;
+      if (phase === "succeeded" && typeof data.siteUrl === "string")
+        siteUrl = data.siteUrl;
       if (
         env.TEMPLATE_VERSION_TRACKING === "true" &&
         ["ready", "succeeded"].includes(phase)
@@ -43,7 +46,15 @@ export async function reportDeployment(
       if (error.code !== "ENOENT")
         throw new Error("Evidencia de build no válida");
     }
-    if (["ready", "succeeded"].includes(phase) && !fingerprints.length)
+    if (
+      ["ready", "succeeded"].includes(phase) &&
+      !fingerprints.length &&
+      !(
+        env.ALLOW_EMPTY_PUBLICATION_EVIDENCE === "true" &&
+        env.TEMPLATE_VERSION_TRACKING === "true" &&
+        template
+      )
+    )
       throw new Error("No se confirma un despliegue sin evidencia");
   }
   // El token efímero nunca se imprime, se guarda ni se sube como artefacto.
@@ -74,6 +85,7 @@ export async function reportDeployment(
       phase,
       fingerprints,
       ...(template ? { template } : {}),
+      ...(siteUrl ? { siteUrl } : {}),
     }),
     signal: AbortSignal.timeout(20000),
     redirect: "error",

@@ -1,11 +1,36 @@
 ---
-import {getContent} from '../lib/content';
-import {getPublishedPages} from '../lib/pages';
-import RestaurantPage from '@restaurant-platform/astro-template/components/RestaurantPage.astro';
+import { getContent } from "../lib/content";
+import { siteCopy } from "@restaurant-platform/astro-template/lib/editorial";
+import { dictionary } from "@restaurant-platform/astro-template/lib/i18n";
+import { staticRestaurantRoutes } from "@restaurant-platform/astro-template/lib/pages";
+import RestaurantPage from "@restaurant-platform/astro-template/components/RestaurantPage.astro";
+
 export async function getStaticPaths() {
- const data = await getContent();
- return getPublishedPages(data.content).map(page => ({params:{slug:page.slug === 'inicio' ? undefined : page.slug},props:{data,page}}));
+  const data = await getContent();
+  return staticRestaurantRoutes(data).map(({ params, props }) => ({ params, props }));
 }
-const {data,page} = Astro.props;
+
+const { data, page } = Astro.props;
+const { content } = data;
+const { settings } = content;
+const footer = siteCopy(settings).footer;
+const disclosure = dictionary(content.locale).demo;
+// Preserve the showcase disclosure on every public page, including CMS builds.
+const presentation = settings.isFictional
+  ? {
+      ...data,
+      content: {
+        ...content,
+        settings: {
+          ...settings,
+          editorial: {
+            ...settings.editorial,
+            footer: { ...footer, line: [footer.line, disclosure].filter(Boolean).join(" · ") },
+          },
+        },
+      },
+    }
+  : data;
 ---
-<RestaurantPage data={data} page={page}/>
+
+<RestaurantPage data={presentation} page={page} />

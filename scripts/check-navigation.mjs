@@ -25,6 +25,14 @@ try {
       window.__salitreLoads = 0;
       document.addEventListener('astro:page-load', () => window.__salitreLoads++);
       if (fallback) document.startViewTransition = undefined;
+      const startTransition = document.startViewTransition?.bind(document);
+      if (startTransition) {
+        document.startViewTransition = (...args) => {
+          const transition = startTransition(...args);
+          window.__salitreTransition = transition.finished;
+          return transition;
+        };
+      }
       if (saveData) {
         const connection = navigator.connection;
         if (connection) Object.defineProperty(connection, 'saveData', { get: () => true });
@@ -69,6 +77,9 @@ try {
     async function settled(route, previousLoads) {
       await page.waitForURL(origin + base + route);
       await page.waitForFunction(count => window.__salitreLoads > count, previousLoads);
+      // The page-load event can precede the end of the fade. Let each transition
+      // settle before simulating the next click or history action.
+      await page.evaluate(() => window.__salitreTransition);
       assert.equal(await page.evaluate(() => window.__salitreToken), token, `${mode}: recarga completa`);
       assert.equal(await page.locator('nav[aria-label="Navegación principal"] [aria-current="page"]').getAttribute('href'), base + route);
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://eduardocr90.github.io' + base + route);
